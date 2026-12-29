@@ -45,10 +45,10 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 14.2 or newer.
 **With Homebrew**
 
 ```bash
-brew install --cask kiwixiao/tap/talkthread
+brew install --cask deltabydelta/tap/talkthread
 ```
 
-**Or as a download.** Get [Talkthread.dmg](https://github.com/kiwixiao/talkthread/releases/latest/download/Talkthread.dmg), open it, and drag Talkthread
+**Or as a download.** Get [Talkthread.dmg](https://github.com/deltabydelta/talkthread/releases/latest/download/Talkthread.dmg), open it, and drag Talkthread
 to Applications.
 
 **The first start.** Talkthread has no paid Apple signature, so macOS stops it once and says that it could not check the app:
@@ -81,7 +81,7 @@ Talkthread is new. It was tested with computer voices, and little with real peop
   "the share"), and four came back as spoken because a fact was missing. Read a styled text before you send it.
 - It knows many languages, but only English was tested.
 
-Please tell about problems under [Issues](https://github.com/kiwixiao/talkthread/issues). Do not put private texts there.
+Please tell about problems under [Issues](https://github.com/deltabydelta/talkthread/issues). Do not put private texts there.
 
 ## Build it
 
@@ -103,7 +103,7 @@ Talkthread stands on the work of others: [Whisper](https://github.com/openai/whi
 finds the pauses, [Qwen](https://github.com/QwenLM) and [llama.cpp](https://github.com/ggml-org/llama.cpp) run the styles, and
 [Handy](https://github.com/cjpais/Handy) showed how to put text at the cursor. `THIRD_PARTY.txt` holds all licences.
 
-Its sister is [Paperthread](https://github.com/kiwixiao/paperthread), for reading papers.
+Its sister is [Paperthread](https://github.com/deltabydelta/paperthread), for reading papers.
 
 ## Licence
 

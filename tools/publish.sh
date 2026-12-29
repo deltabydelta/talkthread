@@ -14,31 +14,33 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 dmg="$PWD/target/$app.dmg" words="$PWD/.claude/private-words"
 stop() { echo "$*" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || stop "There are changes that are not saved in git"
-[ -f "$dmg" ] || stop "Build the app first: tools/release_mac.sh"
 [ -s "$words" ] || stop "The list of private words is missing"
 who="$(gh api user --jq .login)"
 mail="$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
 git() { command git -c user.name="$who" -c user.email="$mail" -c credential.helper= -c credential.helper='!gh auth git-credential' "$@"; }
+# A version is packed and sent once. When only the page or a document changed, the download stays as it is and no image is needed.
+out="$(gh release view "v$version" --repo "$who/$name" --json assets --jq '.assets[0].digest' 2>/dev/null | sed 's/^sha256://' || true)"
+[ -n "$out" ] || [ -f "$dmg" ] || stop "Build the app first: tools/release_mac.sh"
 work="$(mktemp -d)"
 trap 'hdiutil detach -quiet "$work/image" 2>/dev/null || true; rm -rf "$work"' EXIT
 
 # The app in the image: the right version, a good signature, nothing private
-mkdir "$work/image"
-hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/image" "$dmg"
-packed="$work/image/$app.app"
-[ "$(defaults read "$packed/Contents/Info.plist" CFBundleShortVersionString)" = "$version" ] || stop "The image holds another version"
-codesign --verify --deep --strict "$packed"
-# The speech model has a public list of words of its own, with names of cities.
-! LC_ALL=C grep -raliFf "$words" --exclude=whisper.bin "$packed" || stop "These files of the app hold a private word"
-hdiutil detach -quiet "$work/image"
+if [ -z "$out" ]; then
+  mkdir "$work/image"
+  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/image" "$dmg"
+  packed="$work/image/$app.app"
+  [ "$(defaults read "$packed/Contents/Info.plist" CFBundleShortVersionString)" = "$version" ] || stop "The image holds another version"
+  codesign --verify --deep --strict "$packed"
+  # The speech model has a public list of words of its own, with names of cities.
+  ! LC_ALL=C grep -raliFf "$words" --exclude=whisper.bin "$packed" || stop "These files of the app hold a private word"
+  hdiutil detach -quiet "$work/image"
+fi
 
 # The code
 fetch() { # repository, folder: what is on GitHub already, or an empty start
   if gh repo view "$who/$1" --json name > /dev/null 2>&1; then git clone -q "https://github.com/$who/$1.git" "$2"; else git init -q -b main "$2"; fi
 }
 fetch "$name" "$work/code"
-# A version is packed and sent once. When only the page or a document changed, the download stays as it is.
-out="$(gh release view "v$version" --repo "$who/$name" --json assets --jq '.assets[0].digest' 2>/dev/null | sed 's/^sha256://' || true)"
 find "$work/code" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 command git archive HEAD | tar -x -C "$work/code"
 ! LC_ALL=C grep -rliFf "$words" --exclude-dir=.git "$work/code" || stop "These files hold a private word"
@@ -55,7 +57,9 @@ sed -e "s/@version@/$version/" -e "s/@sum@/$sum/" -e "s/@who@/$who/g" tools/cask
 git -C "$work/tap" add -A
 git -C "$work/tap" diff --cached --quiet || git -C "$work/tap" commit -qm "$app $version"
 
-echo "$app $version is ready for $who: $(git -C "$work/code" ls-files | wc -l | tr -d ' ') files, an image of $(du -h "$dmg" | cut -f1 | tr -d ' ')"
+image="the image that is public already"
+[ -n "$out" ] || image="an image of $(du -h "$dmg" | cut -f1 | tr -d ' ')"
+echo "$app $version is ready for $who: $(git -C "$work/code" ls-files | wc -l | tr -d ' ') files, $image"
 if [ "${1:-}" != --go ]; then
   rm -rf "target/public" && mkdir -p target/public
   cp -R "$work/code" target/public/code && cp "$work/tap/Casks/$name.rb" target/public/
