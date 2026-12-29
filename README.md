@@ -1,23 +1,26 @@
 # Talkthread
 
-Press a shortcut, speak, and clean text appears at your cursor, in any program on your Mac. Talkthread can also write down a
-whole meeting or talk. It has no account and no subscription, and your voice never leaves your Mac.
+Press a shortcut, speak, and your words appear at the cursor in any program on your Mac. Talkthread can also write down a whole
+meeting. It runs on your Mac alone: no account, no subscription, and your voice stays with you.
 
 [![A short film of Talkthread: spoken words appear in an email, and a call becomes a text with times](docs/pictures/film.webp)](docs/pictures/film.mp4)
 
-*The strip and the window are the real ones, and both emails are what the app wrote. The mail program is drawn, the voice is a
-computer voice, and the call is invented. Click for the sharper film.*
+*The app in this film is real, and it wrote both emails. The mail program is a drawing, the voice comes from a computer, and the
+call is invented. Click the film for a sharper version.*
 
 ## What it does
 
-- **Dictation anywhere.** Press Control+Shift+Space, speak, and press it again. The text appears where your cursor is: in an
-  email, a Word comment, a browser or a terminal.
-- **Clean text.** "Um" and "uh" are left out. Names and terms from your own list are spelled your way.
-- **Styles in your own words.** For example "Write it as a short, polite email". A style may not change a fact: if a number, a
-  name or a "not" gets lost, you get your own words back.
-- **Record a meeting.** Your microphone and the sound of the Mac become a text with times, marked "Me" and "Others". It works with
-  Teams, Zoom or a browser, because it listens to the Mac and not to one program.
-- **Record a talk.** Only the microphone, for people in one room.
+Press Control+Shift+Space, speak, and press it again. The text goes to your cursor, in an email, a Word comment, a browser or a
+terminal. "Um" and "uh" are left out, and names from your own list are spelled the way you want.
+
+You can add a style in your own words, such as "Write it as a short, polite email". A style may not change the facts. If a
+number, a name or a "not" goes missing, Talkthread drops the new version and gives you what you said.
+
+It also records:
+
+- In a meeting, it writes down your microphone and the sound of the Mac, with times, marked "Me" and "Others". Teams, Zoom and
+  calls in a browser all work, because it listens to the sound of the Mac itself.
+- For a talk in one room, it uses only the microphone.
 
 ![The window for recordings](docs/pictures/recordings.png)
 
@@ -33,57 +36,60 @@ flowchart TB
   guard -- "yes: the new text<br>no: your own words" --> place
 ```
 
-Fixed rules take out "um" and "uh" and spell your names your way. Whisper and Qwen both run on your Mac. There is one page of
-settings:
+Whisper and Qwen are open models, and both run on your Mac. Fixed rules remove "um" and "uh" and correct your names. All
+settings fit on one page:
 
 <img src="docs/pictures/settings.png" width="520" alt="The settings: shortcut, microphone, language, styles and my words">
 
 ## Install
 
-You need a Mac with Apple silicon (M1 or newer) and macOS 14.2 or newer.
-
-**With Homebrew**
+You need a Mac with Apple silicon (M1 or newer) and macOS 14.2 or newer. With Homebrew:
 
 ```bash
 brew install --cask deltabydelta/tap/talkthread
 ```
 
-**Or as a download.** Get [Talkthread.dmg](https://github.com/deltabydelta/talkthread/releases/latest/download/Talkthread.dmg), open it, and drag Talkthread
-to Applications.
+Without Homebrew, download
+[Talkthread.dmg](https://github.com/deltabydelta/talkthread/releases/latest/download/Talkthread.dmg), open it, and drag
+Talkthread to Applications.
 
-**The first start.** Talkthread has no paid Apple signature, so macOS stops it once and says that it could not check the app:
+### The first start
 
-1. Open Talkthread. Close the message with "Done".
+Talkthread has no paid Apple signature, so macOS blocks it once and says that it could not check the app.
+
+1. Open Talkthread and close the message with "Done".
 2. Open System Settings, then Privacy & Security, and scroll down to Security.
-3. Click "Open Anyway" and confirm. The button is there for about an hour after the first try.
+3. Click "Open Anyway" and confirm. The button stays for about an hour after the first try.
 
-After that Talkthread asks for the microphone, and for the permission to insert text (macOS calls it Accessibility). At the first
-meeting macOS asks whether Talkthread may hear the Mac.
+Talkthread then asks for the microphone and for permission to insert text, which macOS calls Accessibility. At your first meeting,
+macOS also asks whether Talkthread may hear the Mac.
 
-The styles need a second model of 1.3 GB. A button in the settings fetches it when you want it. Dictation works without it.
+Styles need a second model of 1.3 GB. You can download it with a button in the settings. Dictation works without it.
 
-## What stays private
+## Privacy
 
-- Speech becomes text on your Mac. The only thing that Talkthread gets from the internet is the model for the styles.
-- Sound is never written to the disk. The texts of recordings lie as plain files in the folder `Talkthread recordings`.
-- A recording starts only when you start it, and a red sign shows until it ends.
-- **Tell the others before you record.** In many places everybody has to agree.
+- Your speech becomes text on your Mac. Talkthread downloads one thing from the internet, the model for the styles.
+- Sound is never saved to the disk. The texts of recordings are plain files in the folder `Talkthread recordings`.
+- A recording starts only when you start it, and a red sign stays on the screen until it ends.
+- Tell people before you record them. In many places everyone has to agree.
 
 ## How good it is
 
-Talkthread is new. It was tested with computer voices, and little with real people, rooms and calls.
+Talkthread is new. It was tested mostly with computer voices, and little with real people, rooms and calls.
 
-- A sentence of ten seconds becomes text in about one second (measured on an M3 Max).
-- In a pretended call of ten minutes without headphones, all 160 sentences were there and on the right side. 19 had a small slip.
-- When two people speak at once over a loud speaker, about one word in five of yours is wrong. Headphones avoid that.
-- Speakers in one room are not told apart, and there is no summary of a meeting.
-- The model for the styles is small. In 80 test sentences it lost one word that mattered ("the share of the left field" became
-  "the share"), and four came back as spoken because a fact was missing. Read a styled text before you send it.
+- Ten seconds of speech become text in about one second on an M3 Max.
+- In a simulated call of ten minutes without headphones, it caught all 160 sentences and marked every one correctly as "Me" or
+  "Others". 19 of them had a small mistake.
+- If two people speak at once and the call plays through a loudspeaker, about one in five of your words is wrong. Headphones
+  prevent this.
+- It cannot tell the speakers in one room apart, and it does not summarize meetings.
+- The model for the styles is small. In 80 test sentences it lost one word that mattered: "the share of the left field" became
+  "the share". Four more came back as spoken because a fact was missing. Read a styled text before you send it.
 - It knows many languages, but only English was tested.
 
-Please tell about problems under [Issues](https://github.com/deltabydelta/talkthread/issues). Do not put private texts there.
+Found a problem? Open an [issue](https://github.com/deltabydelta/talkthread/issues), but leave private texts out of it.
 
-## Build it
+## Build it yourself
 
 You need Rust, Apple's command line tools and CMake.
 
@@ -94,16 +100,16 @@ tools/release_mac.sh        # the app and the disk image in target/
 node tools/film.mjs         # the pictures and the film on this page
 ```
 
-`docs/` says what was decided and why. The program is written in Rust with [Tauri](https://tauri.app).
+Talkthread is written in Rust with [Tauri](https://tauri.app). The reasons behind its design are in `docs/`.
 
 ## Thanks
 
-Talkthread stands on the work of others: [Whisper](https://github.com/openai/whisper) by OpenAI and
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp) write down the speech, [Silero VAD](https://github.com/snakers4/silero-vad)
-finds the pauses, [Qwen](https://github.com/QwenLM) and [llama.cpp](https://github.com/ggml-org/llama.cpp) run the styles, and
-[Handy](https://github.com/cjpais/Handy) showed how to put text at the cursor. `THIRD_PARTY.txt` holds all licences.
+[Whisper](https://github.com/openai/whisper) by OpenAI and [whisper.cpp](https://github.com/ggml-org/whisper.cpp) turn speech
+into text, and [Silero VAD](https://github.com/snakers4/silero-vad) finds the pauses. [Qwen](https://github.com/QwenLM) and
+[llama.cpp](https://github.com/ggml-org/llama.cpp) run the styles. [Handy](https://github.com/cjpais/Handy) showed how to put text
+at the cursor. All licences are in `THIRD_PARTY.txt`.
 
-Its sister is [Paperthread](https://github.com/deltabydelta/paperthread), for reading papers.
+I also make [Paperthread](https://github.com/deltabydelta/paperthread), an app for reading papers.
 
 ## Licence
 
