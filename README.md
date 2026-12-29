@@ -25,16 +25,16 @@ computer voice, and the call is invented. Click for the sharper film.*
 
 ```mermaid
 flowchart TB
-  key["You press the keys<br>and speak"] --> ears["Whisper writes down<br>your words"]
-  ears --> rules["Fixed rules: no um or uh,<br>your names spelled your way"]
-  rules --> choice{"A style?"}
+  key["You press the keys and speak"] --> ears["Whisper writes it down"]
+  ears --> choice{"A style?"}
   choice -- "As spoken" --> place["The text appears<br>at your cursor"]
-  choice -- "Email, Clean<br>or your own" --> rewrite["Qwen rewrites it"]
-  rewrite --> guard["Is every number, name<br>and not still there?"]
+  choice -- "Email or your own" --> rewrite["Qwen rewrites it"]
+  rewrite --> guard["Are the facts still there?"]
   guard -- "yes: the new text<br>no: your own words" --> place
 ```
 
-Both models run on your Mac. There is one page of settings:
+Fixed rules take out "um" and "uh" and spell your names your way. Whisper and Qwen both run on your Mac. There is one page of
+settings:
 
 <img src="docs/pictures/settings.png" width="520" alt="The settings: shortcut, microphone, language, styles and my words">
 
