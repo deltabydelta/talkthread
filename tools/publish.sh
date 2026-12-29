@@ -37,16 +37,18 @@ fetch() { # repository, folder: what is on GitHub already, or an empty start
   if gh repo view "$who/$1" --json name > /dev/null 2>&1; then git clone -q "https://github.com/$who/$1.git" "$2"; else git init -q -b main "$2"; fi
 }
 fetch "$name" "$work/code"
+# A version is packed and sent once. When only the page or a document changed, the download stays as it is.
+out="$(gh release view "v$version" --repo "$who/$name" --json assets --jq '.assets[0].digest' 2>/dev/null | sed 's/^sha256://' || true)"
 find "$work/code" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 command git archive HEAD | tar -x -C "$work/code"
 ! LC_ALL=C grep -rliFf "$words" --exclude-dir=.git "$work/code" || stop "These files hold a private word"
 git -C "$work/code" add -A
-git -C "$work/code" diff --cached --quiet || git -C "$work/code" commit -qm "$app $version"
+git -C "$work/code" diff --cached --quiet || git -C "$work/code" commit -qm "$app $version${out:+, documents}"
 notes="$(awk -v v="## $version " 'index($0, v) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)"
 [ -n "$notes" ] || stop "CHANGELOG.md says nothing about $version"
 
 # Homebrew: the tap is the repository homebrew-tap of the same account
-sum="$(shasum -a 256 "$dmg" | cut -d' ' -f1)"
+sum="${out:-$(shasum -a 256 "$dmg" | cut -d' ' -f1)}"
 fetch homebrew-tap "$work/tap"
 mkdir -p "$work/tap/Casks"
 sed -e "s/@version@/$version/" -e "s/@sum@/$sum/" -e "s/@who@/$who/g" tools/cask.rb > "$work/tap/Casks/$name.rb"
@@ -62,6 +64,6 @@ if [ "${1:-}" != --go ]; then
 fi
 gh repo view "$who/$name" --json name > /dev/null 2>&1 || gh repo create "$who/$name" --public --description "$about"
 git -C "$work/code" push -q "https://github.com/$who/$name.git" main
-gh release create "v$version" "$dmg" --repo "$who/$name" --target main --title "$app $version" --notes "$notes"
+[ -n "$out" ] || gh release create "v$version" "$dmg" --repo "$who/$name" --target main --title "$app $version" --notes "$notes"
 git -C "$work/tap" push -q "https://github.com/$who/homebrew-tap.git" HEAD
 echo "Sent. https://github.com/$who/$name"

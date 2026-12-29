@@ -24,14 +24,14 @@ computer voice, and the call is invented. Click for the sharper film.*
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   key["You press the keys<br>and speak"] --> ears["Whisper writes down<br>your words"]
   ears --> rules["Fixed rules: no um or uh,<br>your names spelled your way"]
-  rules --> style{"A style?"}
-  style -- "As spoken" --> cursor["The text appears<br>at your cursor"]
-  style -- "Email, Clean<br>or your own" --> editor["Qwen rewrites it"]
-  editor --> guard["Is every number, name<br>and not still there?"]
-  guard -- "yes: the new text<br>no: your own words" --> cursor
+  rules --> choice{"A style?"}
+  choice -- "As spoken" --> place["The text appears<br>at your cursor"]
+  choice -- "Email, Clean<br>or your own" --> rewrite["Qwen rewrites it"]
+  rewrite --> guard["Is every number, name<br>and not still there?"]
+  guard -- "yes: the new text<br>no: your own words" --> place
 ```
 
 Both models run on your Mac. There is one page of settings:
