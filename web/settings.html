@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Talkthread</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="settings.css">
+<body>
+<main>
+  <section id="rights" hidden>
+    <h2>Before you start</h2>
+    <div class="line" id="hear"><div><b>Let it hear you</b><p>The sound stays on this Mac and is not kept.</p></div><button data-allow="microphone">Allow the microphone</button></div>
+    <div class="line" id="insert"><div><b>Let it insert text at your cursor</b><p>macOS calls this Accessibility. Turn on Talkthread in the list.</p></div><button data-allow="insert">Open System Settings</button></div>
+  </section>
+
+  <section>
+    <label for="try">Try it here: press <kbd class="key-name"></kbd>, speak, and press it again.</label>
+    <textarea id="try" rows="3" placeholder="Your words appear here."></textarea>
+  </section>
+
+  <section>
+    <div class="line"><div><b>Shortcut</b><p>Press it to start and again to finish, or hold it while you speak. Escape throws the recording away. If another program opens as well, choose other keys.</p></div><button id="key" class="key-name" aria-live="polite"></button></div>
+    <p id="trouble" class="problem" role="alert"></p>
+    <div class="line"><label for="microphone"><b>Microphone</b></label><select id="microphone"></select></div>
+    <div class="line"><label for="language"><b>Language you speak</b></label><select id="language"></select></div>
+  </section>
+
+  <section>
+    <div class="line"><div><b>Meetings and talks</b><p>Record a whole conversation and get its text with times.</p></div><button id="recordings">Recordings</button></div>
+  </section>
+
+  <section>
+    <h2>Styles</h2>
+    <p>A style is an instruction in your own words. “Um” and “uh” are always left out.</p>
+    <div id="styles" role="radiogroup" aria-label="Styles"></div>
+    <button id="add" class="quiet">Add a style</button>
+    <div id="model" class="line"><p></p><button></button></div>
+    <progress id="loading" max="1" hidden></progress>
+  </section>
+
+  <section>
+    <h2><label for="word">My words</label></h2>
+    <p>Names and terms that it should spell your way.</p>
+    <div id="words"></div>
+    <input id="word" placeholder="Add a word and press Return" autocomplete="off" spellcheck="false">
+  </section>
+
+  <section>
+    <div class="line"><label for="button"><b>Show the strip at the side of the screen</b><p>Click it to speak. Drag it up or down. A right click opens the menu.</p></label><input type="checkbox" role="switch" id="button"></div>
+    <div class="line"><label for="start"><b>Start with the Mac</b></label><input type="checkbox" role="switch" id="start"></div>
+  </section>
+
+  <p id="problem" class="problem" role="alert"></p>
+  <footer><span id="version"></span><button id="credits" class="quiet">Open parts and licences</button></footer>
+</main>
+<dialog id="list"><pre></pre><form method="dialog"><button>Close</button></form></dialog>
+<script src="settings.js"></script>
+</body>
+</html>

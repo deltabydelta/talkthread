@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "externalBin": ["../../target/helpers/ears", "../../target/helpers/editor"],
+    "resources": {
+      "../../THIRD_PARTY.txt": "THIRD_PARTY.txt",
+      "../../third_party/whisper/whisper.bin": "whisper/whisper.bin",
+      "../../third_party/whisper/silence.bin": "whisper/silence.bin"
+    }
+  }
+}

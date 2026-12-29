@@ -1,0 +1,8 @@
+[env]
+# Apple's own copy. Without this line the build finds whatever copy another program left in the search path.
+LIBCLANG_PATH = "/Library/Developer/CommandLineTools/usr/lib"
+BINDGEN_EXTRA_CLANG_ARGS = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+# The speech library brings its own bindings; making them again needs a fitting libclang on every computer.
+WHISPER_DONT_GENERATE_BINDINGS = "1"
+# The program must run on other computers too, so it is not tuned to the processor it was built on.
+GGML_NATIVE = "OFF"

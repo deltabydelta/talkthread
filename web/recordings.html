@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Recordings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="recordings.css">
+<body class="book">
+<header>
+  <div id="begin">
+    <button data-kind="meeting"><b>Record a meeting</b><span>Teams, Zoom or a browser, and your microphone.</span></button>
+    <button data-kind="talk"><b>Record a talk</b><span>Your microphone. For people in one room.</span></button>
+    <p>Tell the others before you begin. In some places everybody has to agree. <span id="asks">For the first meeting macOS will ask whether Talkthread may hear this Mac.</span></p>
+  </div>
+  <div id="running" hidden>
+    <span id="time" role="timer"></span>
+    <div id="levels"></div>
+    <button id="finish" class="main">Finish</button>
+  </div>
+  <div id="right" class="line" hidden><p></p><button></button></div>
+  <p id="remark" class="problem" role="status"></p>
+</header>
+<nav id="all" aria-label="Recordings"></nav>
+<main>
+  <div id="bar">
+    <h2 id="title"></h2>
+    <div id="acts">
+      <button class="quiet" data-act="copy">Copy</button>
+      <button class="quiet" data-act="show">Show in Finder</button>
+      <button class="quiet" data-act="trash">Move to Trash</button>
+    </div>
+  </div>
+  <div id="text" tabindex="0" aria-live="off"></div>
+</main>
+<script src="recordings.js"></script>
+</body>
+</html>

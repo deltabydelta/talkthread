@@ -1,0 +1,41 @@
+[package]
+name = "talkthread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Speak, and the words appear at your cursor in any program."
+
+[dependencies]
+talk-core.workspace = true
+cpal = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+tauri = { version = "2.13", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2.4"
+tauri-plugin-single-instance = "2"
+ureq = "3.6"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "AVCaptureDevice", "AVMediaFormat"] }
+objc2-core-audio = "0.3"
+objc2-core-audio-types = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
+tauri-nspanel = "2.1"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

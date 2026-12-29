@@ -1,0 +1,6 @@
+{
+  "identifier": "pages",
+  "description": "The pages may listen to the app. What they may ask for is the list of commands in main.rs.",
+  "windows": ["tab", "settings", "recordings"],
+  "permissions": ["core:event:default"]
+}

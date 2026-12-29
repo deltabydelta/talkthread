@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Talkthread writes down what you say after you press the shortcut or start a recording. The sound stays on this Mac and is not kept.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Talkthread writes down what the others say while you record a meeting. The sound stays on this Mac and is not kept.</string>
+</dict>
+</plist>

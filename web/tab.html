@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Talkthread</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  #tab {
+    position: absolute; right: 0; top: 0; width: 7px; height: 150px; box-sizing: border-box; overflow: hidden;
+    border: 0; padding: 0; border-radius: 11px 0 0 11px; background: #24282d; color: #f1f2ee; text-align: left;
+    font: 13px/1.4 -apple-system, system-ui, sans-serif; cursor: pointer; transition: width .24s ease;
+    box-shadow: inset 1px 1px 0 #3a4046, inset 0 -1px 0 #3a4046;
+  }
+  .rest #tab:hover { width: 9px; background: #f2b41b; box-shadow: none; }
+  .rec #tab { border-right: 7px solid #e5484d; }
+  .rec .rest #tab { border: 0; background: #e5484d; box-shadow: none; }
+  .listen #tab, .write #tab { width: 68px; }
+  .say #tab { width: 268px; }
+  #tab > * { position: absolute; right: 0; opacity: 0; transition: opacity .16s; }
+  canvas { top: 6px; width: 68px; height: 114px; }
+  #name { bottom: 9px; width: 68px; box-sizing: border-box; padding: 0 4px 0 6px; font-size: 11px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #text { top: 0; width: 268px; height: 150px; box-sizing: border-box; padding: 0 18px 0 20px; display: flex; align-items: center; font-size: 14px; }
+  .listen #tab canvas, .listen #name, .write #tab canvas, .write #name, .say #text { opacity: 1; transition-delay: .08s; }
+  @media (prefers-reduced-motion: reduce) { #tab, #tab > * { transition: none; } }
+</style>
+<body class="rest">
+<button id="tab" aria-label="Start or finish speaking">
+  <canvas aria-hidden="true"></canvas>
+  <span id="name"></span>
+  <span id="text" role="status"></span>
+</button>
+<script src="tab.js"></script>
+</body>
+</html>

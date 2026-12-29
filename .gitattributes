@@ -1,0 +1,5 @@
+# These stay on the owner's computer. tools/publish.sh leaves them out.
+/.claude export-ignore
+/CLAUDE.md export-ignore
+/PROGRESS.md export-ignore
+/docs/looks export-ignore

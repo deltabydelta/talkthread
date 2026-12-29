@@ -1,0 +1,19 @@
+[package]
+name = "ears"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Writes down speech with Whisper, an open model on this computer."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+whisper-rs = "0.16"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16", features = ["metal"] }
+
+[lints]
+workspace = true

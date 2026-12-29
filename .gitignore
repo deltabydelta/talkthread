@@ -1,0 +1,5 @@
+target/
+third_party/*/*.gguf
+third_party/*/*.bin
+__pycache__/
+/signature/
