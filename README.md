@@ -18,9 +18,12 @@ number, a name or a "not" goes missing, Talkthread drops the new version and giv
 
 It also records:
 
-- In a meeting, it writes down your microphone and the sound of the Mac, with times, marked "Me" and "Others". Teams, Zoom and
-  calls in a browser all work, because it listens to the sound of the Mac itself.
-- For a talk in one room, it uses only the microphone.
+- Control+Shift+M records a meeting. It writes down your microphone and the sound of the Mac, with times, marked "Me" and
+  "Others". Teams, Zoom and calls in a browser all work, because it listens to the sound of the Mac itself.
+- Control+Shift+R records a talk in one room. It uses only the microphone.
+
+Press the same keys again to finish. You can also start and finish a recording from the menu, and change all keys in the
+settings.
 
 ![The window for recordings](docs/pictures/recordings.png)
 
@@ -39,7 +42,7 @@ flowchart TB
 Whisper and Qwen are open models, and both run on your Mac. Fixed rules remove "um" and "uh" and correct your names. All
 settings fit on one page:
 
-<img src="docs/pictures/settings.png" width="520" alt="The settings: shortcut, microphone, language, styles and my words">
+<img src="docs/pictures/settings.png" width="520" alt="The settings: shortcuts, microphone, language, styles and my words">
 
 ## Install
 

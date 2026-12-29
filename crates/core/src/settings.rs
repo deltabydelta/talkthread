@@ -15,7 +15,11 @@ pub struct Style {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// Starts a dictation. This one is never empty.
     pub shortcut: String,
+    /// Begin and finish a recording. Empty means none.
+    pub shortcut_talk: String,
+    pub shortcut_meeting: String,
     /// The name of a microphone. Empty means the one that the computer uses.
     pub microphone: String,
     /// Two letters, "auto" to find out each time, or empty for the language of the computer.
@@ -37,6 +41,8 @@ impl Default for Settings {
             // just opened. Alfred, Raycast and ChatGPT use Alt+Space, Gemini also Alt+Shift+Space, and macOS changes the
             // language of the keyboard with Control+Space and Control+Alt+Space.
             shortcut: "Control+Shift+Space".into(),
+            shortcut_talk: "Control+Shift+KeyR".into(),
+            shortcut_meeting: "Control+Shift+KeyM".into(),
             microphone: String::new(),
             language: String::new(),
             styles: vec![
@@ -65,10 +71,32 @@ impl Settings {
     pub fn load(folder: &Path) -> Self {
         let file = folder.join("settings.json");
         let Ok(text) = std::fs::read_to_string(&file) else { return Self::default() };
-        serde_json::from_str(&text).unwrap_or_else(|_| {
+        let mut settings: Self = serde_json::from_str(&text).unwrap_or_else(|_| {
             let _ = std::fs::rename(&file, folder.join("settings.damaged.json"));
             Self::default()
-        })
+        });
+        // An older file has no keys for the recordings. The ones they get now may already start a dictation.
+        for keys in [&mut settings.shortcut_talk, &mut settings.shortcut_meeting] {
+            if *keys == settings.shortcut {
+                keys.clear();
+            }
+        }
+        settings
+    }
+
+    /// All shortcuts, each with the name of its field.
+    pub fn shortcuts(&self) -> [(&'static str, &str); 3] {
+        [
+            ("shortcut", &self.shortcut),
+            ("shortcut_talk", &self.shortcut_talk),
+            ("shortcut_meeting", &self.shortcut_meeting),
+        ]
+    }
+
+    /// Whether two actions have the same keys.
+    pub fn clash(&self) -> bool {
+        let [(_, a), (_, b), (_, c)] = self.shortcuts();
+        (a == b && !a.is_empty()) || (a == c && !a.is_empty()) || (b == c && !b.is_empty())
     }
 
     pub fn save(&self, folder: &Path) -> std::io::Result<()> {

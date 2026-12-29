@@ -12,7 +12,7 @@ h2 { font-size: 17px; font-weight: 650; line-height: 1.4; }
 b { font-weight: 600; }
 p { color: var(--quiet); font-size: 14px; max-width: 58ch; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 52px; padding: 8px 0; }
-.line + .line { border-top: 1px solid var(--rule); }
+.line ~ .line { border-top: 1px solid var(--rule); }
 .line > :first-child { min-width: 0; }
 .problem { color: var(--bad); } .problem:empty { display: none; }
 
@@ -28,7 +28,7 @@ textarea, input:not([type="checkbox"]) { width: 100%; background: #1c1f23; borde
 textarea::placeholder, input::placeholder { color: #959b9a; }
 kbd { font: inherit; font-weight: 600; background: var(--soft); border-radius: 5px; padding: 1px 7px; }
 #try { margin-top: 8px; font-size: 16px; }
-#key.waits { background: var(--mark); color: #24282d; }
+[data-key].waits { background: var(--mark); color: #24282d; }
 
 input[role="switch"] { appearance: none; flex: none; width: 42px; height: 25px; border-radius: 13px; background: #59616a; padding: 0; position: relative; cursor: pointer; transition: background .16s; }
 input[role="switch"]::after { content: ""; position: absolute; left: 2px; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: translate .16s; }

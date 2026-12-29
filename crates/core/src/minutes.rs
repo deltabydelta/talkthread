@@ -20,6 +20,13 @@ impl Kind {
             Self::Talk => "Talk",
         }
     }
+
+    pub fn in_a_sentence(self) -> &'static str {
+        match self {
+            Self::Meeting => "meeting",
+            Self::Talk => "talk",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

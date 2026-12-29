@@ -1,4 +1,7 @@
-//! One turn of speaking: what a key, a click or Escape means at this moment. It knows nothing about sound or windows.
+//! What a key, a click or Escape means at this moment, for a dictation and for a recording. It knows nothing about sound or
+//! windows.
+use crate::minutes::Kind;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 /// A key held longer than this is let go to finish. A shorter press is followed by a second press.
@@ -65,5 +68,37 @@ impl Turn {
 
     pub fn resting(&self) -> bool {
         self.state == State::Rest
+    }
+}
+
+/// What the shortcut of a recording does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Press {
+    Begin,
+    Finish,
+    /// Another recording runs, or this one still writes down its rest.
+    Wait,
+}
+
+impl Press {
+    /// `running` is the recording of this moment, and whether it is ending. Only its own keys finish it, so that a slip to
+    /// the other ones loses no words.
+    pub fn of(pressed: Kind, running: Option<(Kind, bool)>) -> Self {
+        match running {
+            None => Self::Begin,
+            Some((kind, false)) if kind == pressed => Self::Finish,
+            Some(_) => Self::Wait,
+        }
+    }
+}
+
+/// Keys that may stay down for a while. One press counts once.
+#[derive(Debug, Default)]
+pub struct Keys(AtomicBool);
+
+impl Keys {
+    /// Whether this is a new press.
+    pub fn pressed(&self, down: bool) -> bool {
+        !self.0.swap(down, Ordering::AcqRel) && down
     }
 }

@@ -16,6 +16,7 @@ use talk_core::echo::Echo;
 use talk_core::minutes::{Kind, Line, Minutes, Who, clock as readable, in_order};
 use talk_core::pieces::{Track, both, end_of_piece};
 use talk_core::sound::{SPEECH_RATE, to_speech};
+use talk_core::turn::Press;
 use talk_core::words;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -97,6 +98,31 @@ impl Desk {
     }
 }
 
+/// What the shortcut of a recording does: the same keys begin and finish it.
+pub fn press(app: &AppHandle, pressed: Kind) {
+    let desk = &app.state::<App>().desk;
+    let running = held(&desk.running).as_ref().map(|running| (running.now.kind, running.now.ending));
+    match (Press::of(pressed, running), running) {
+        (Press::Begin, _) => start(app, pressed),
+        (Press::Finish, _) => {
+            desk.finish();
+            changed(app);
+        }
+        (Press::Wait, Some((_, true))) => say(app, "The last recording is still being written down."),
+        (Press::Wait, running) => {
+            let name = running.map_or("recording", |(kind, _)| kind.in_a_sentence());
+            say(app, &format!("The {name} is still being recorded. Finish it first."));
+        }
+    }
+}
+
+/// Shows a message, but not over a dictation.
+fn say(app: &AppHandle, text: &str) {
+    if !matches!(tab::now(), Face::Listen { .. } | Face::Write) {
+        tab::show(app, Face::Say { text: text.to_owned() });
+    }
+}
+
 /// Begins a recording, unless there is one already.
 pub fn start(app: &AppHandle, kind: Kind) {
     if std::env::var_os("TALKTHREAD_SOUND").is_none() {
@@ -126,6 +152,10 @@ pub fn start(app: &AppHandle, kind: Kind) {
     let app = app.clone();
     std::thread::spawn(move || {
         tab::recording(&app, true);
+        let settings = app.state::<App>().settings();
+        let keys = if kind == Kind::Meeting { &settings.shortcut_meeting } else { &settings.shortcut_talk };
+        let way = if keys.is_empty() { "use the menu." } else { "press its shortcut or use the menu." };
+        say(&app, &format!("The {} is being recorded. To finish, {way}", kind.in_a_sentence()));
         changed(&app);
         let end = lead(&app, kind, &stopped, &day, &clock);
         *held(&app.state::<App>().desk.running) = None;

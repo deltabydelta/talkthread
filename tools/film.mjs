@@ -23,7 +23,7 @@ const CALL = [
   ["Others", "Perfect. And who books the room for the talk?"], ["Me", "I will do that today."]];
 const AT = [2, 6, 11, 18, 24, 29];
 const example = `
-  Object.assign(state, { model: true, microphone: "given", insert: true, version: "0.2.0" });
+  Object.assign(state, { model: true, microphone: "given", insert: true, version: "0.3.0" });
   state.settings.my_words = ["Talkthread", "Siobhan", "OpenStreetMap"];
   Object.assign(desk, { mac: "given", all: [{ file: "a", title: "Meeting on 2027-01-12 at 09:00", length: "42:10", lines: [] }, { file: "b", title: "Talk on 2027-01-11 at 15:30", length: "18:25", lines: [] }] });
   window.said = ${JSON.stringify(CALL.map(([who, text], i) => ({ at: AT[i], who, text })))};

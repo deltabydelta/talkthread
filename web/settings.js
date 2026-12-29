@@ -18,16 +18,19 @@ const gigabytes = bytes => `${(bytes / 1e9).toFixed(1)} GB`;
 
 let now, open = null, asks;
 
-async function save(change) {
+/** Sends the changed settings. A refusal is shown at `place`. */
+async function save(change, place = $("problem")) {
   $("problem").textContent = "";
   const settings = structuredClone(now.settings);
   change(settings);
+  let refused = "";
   try {
     await core.invoke("change", { settings });
   } catch (problem) {
-    $("problem").textContent = problem;
+    refused = problem;
   }
   await look();
+  if (refused) place.textContent = refused;
 }
 
 async function look() {
@@ -37,8 +40,9 @@ async function look() {
   $("insert").hidden = now.insert;
   $("rights").hidden = $("hear").hidden && $("insert").hidden;
   $("hear").querySelector("button").textContent = now.microphone === "refused" ? "Open System Settings" : "Allow the microphone";
-  document.querySelectorAll(".key-name:not(.waits)").forEach(e => e.textContent = readable(settings.shortcut));
-  $("trouble").textContent = now.trouble ?? "";
+  document.querySelector("kbd").textContent = readable(settings.shortcut);
+  document.querySelectorAll("[data-key]:not(.waits)").forEach(b => b.textContent = readable(settings[b.dataset.key]) || "None");
+  document.querySelectorAll("[data-trouble]").forEach(p => p.textContent = now.trouble[p.dataset.trouble] ?? "");
   options($("microphone"), [["", "The one this Mac uses"], ...now.microphones.map(m => [m, m])], settings.microphone);
   options($("language"), [["", `As this Mac: ${called(now.language || "en")}`], ["auto", "Find out each time"],
     ...LANGUAGES.map(code => [code, called(code)]).sort((a, b) => a[1].localeCompare(b[1]))], settings.language);
@@ -148,27 +152,37 @@ $("credits").onclick = async () => {
 };
 
 // A new shortcut: the next keys that are pressed together. It needs ⌘, ⌥ or ⌃, or a function key, because any other key
-// is needed for typing.
-$("key").onclick = async () => {
-  await core.invoke("choosing_key", { on: true });
-  $("key").classList.add("waits");
-  $("key").textContent = "Press the new keys";
-};
-async function chosen(key) {
-  $("key").classList.remove("waits");
-  if (key) await save(s => s.shortcut = key);
+// is needed for typing. It counts when the keys are let go, or they would start at once what they are for.
+let choosing = null, picked = null;
+document.querySelectorAll("[data-key]").forEach(button => {
+  button.onclick = async () => {
+    button.focus(); // a click does not do this in macOS, and the shortcut that waited before ends with it
+    [choosing, picked] = [button, null];
+    button.classList.add("waits");
+    button.textContent = "Press the new keys";
+    await core.invoke("choosing_key", { on: true });
+  };
+  button.onblur = () => choosing === button && chosen(null);
+});
+async function chosen(keys) {
+  const { key } = choosing.dataset;
+  choosing.classList.remove("waits");
+  choosing = null;
   await core.invoke("choosing_key", { on: false });
-  look();
+  if (keys === null) await look();
+  else await save(s => s[key] = keys, document.querySelector(`[data-trouble=${key}]`));
 }
 addEventListener("keydown", e => {
-  if (!$("key").classList.contains("waits")) return;
+  if (!choosing) return;
   e.preventDefault();
-  if (e.key === "Escape") return chosen();
+  if (e.key === "Escape") return chosen(null);
   if (/^(Alt|Meta|Control|Shift|OS|Fn|CapsLock)/.test(e.code)) return;
   const held = [e.ctrlKey && "Control", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Command"].filter(Boolean);
-  if (held.some(k => k !== "Shift") || /^F\d+$/.test(e.code)) chosen([...held, e.code].join("+"));
+  if (held.some(k => k !== "Shift") || /^F\d+$/.test(e.code)) picked = [...held, e.code].join("+");
+  else if (/^(Backspace|Delete)$/.test(e.code) && choosing.dataset.key !== "shortcut") picked = "";
+  if (picked) choosing.textContent = readable(picked);
 }, true);
-$("key").onblur = () => $("key").classList.contains("waits") && chosen();
+addEventListener("keyup", () => choosing && picked !== null && chosen(picked), true);
 
 event.listen("changed", look);
 addEventListener("focus", look);

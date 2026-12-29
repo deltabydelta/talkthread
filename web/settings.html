@@ -13,19 +13,24 @@
   </section>
 
   <section>
-    <label for="try">Try it here: press <kbd class="key-name"></kbd>, speak, and press it again.</label>
+    <label for="try">Try it here: press <kbd></kbd>, speak, and press it again.</label>
     <textarea id="try" rows="3" placeholder="Your words appear here."></textarea>
   </section>
 
   <section>
-    <div class="line"><div><b>Shortcut</b><p>Press it to start and again to finish, or hold it while you speak. Escape throws the recording away. If another program opens as well, choose other keys.</p></div><button id="key" class="key-name" aria-live="polite"></button></div>
-    <p id="trouble" class="problem" role="alert"></p>
+    <div class="line"><div><b>Shortcut to speak</b><p>Press it to start and again to finish, or hold it while you speak. Escape throws the recording away. If another program opens as well, choose other keys.</p></div><button data-key="shortcut" aria-live="polite"></button></div>
+    <p data-trouble="shortcut" class="problem" role="alert"></p>
     <div class="line"><label for="microphone"><b>Microphone</b></label><select id="microphone"></select></div>
     <div class="line"><label for="language"><b>Language you speak</b></label><select id="language"></select></div>
   </section>
 
   <section>
     <div class="line"><div><b>Meetings and talks</b><p>Record a whole conversation and get its text with times.</p></div><button id="recordings">Recordings</button></div>
+    <div class="line"><div><b>Shortcut for a talk</b><p>The microphone, for people in one room.</p></div><button data-key="shortcut_talk" aria-live="polite"></button></div>
+    <p data-trouble="shortcut_talk" class="problem" role="alert"></p>
+    <div class="line"><div><b>Shortcut for a meeting</b><p>The microphone and the sound of this Mac.</p></div><button data-key="shortcut_meeting" aria-live="polite"></button></div>
+    <p data-trouble="shortcut_meeting" class="problem" role="alert"></p>
+    <p>The same keys finish the recording. To use no keys, click a shortcut and press Delete.</p>
   </section>
 
   <section>

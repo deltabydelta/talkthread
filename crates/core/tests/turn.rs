@@ -1,5 +1,6 @@
 use std::time::{Duration, Instant};
-use talk_core::turn::{Do, Event, Turn};
+use talk_core::minutes::Kind;
+use talk_core::turn::{Do, Event, Keys, Press, Turn};
 
 #[test]
 fn press_speak_press_again() {
@@ -40,4 +41,26 @@ fn a_very_long_recording_ends_by_itself() {
     turn.hears(Event::Click, now);
     assert_eq!(turn.hears(Event::Full, now), Some(Do::Write));
     assert_eq!(turn.hears(Event::Full, now), None);
+}
+
+#[test]
+fn the_same_keys_begin_and_finish_a_recording() {
+    assert_eq!(Press::of(Kind::Meeting, None), Press::Begin);
+    assert_eq!(Press::of(Kind::Meeting, Some((Kind::Meeting, false))), Press::Finish);
+    assert_eq!(Press::of(Kind::Meeting, Some((Kind::Meeting, true))), Press::Wait, "it writes down the rest");
+}
+
+#[test]
+fn a_slip_to_the_other_keys_does_not_end_a_meeting() {
+    assert_eq!(Press::of(Kind::Talk, Some((Kind::Meeting, false))), Press::Wait);
+    assert_eq!(Press::of(Kind::Meeting, Some((Kind::Talk, false))), Press::Wait);
+}
+
+#[test]
+fn keys_that_stay_down_count_once() {
+    let keys = Keys::default();
+    assert!(keys.pressed(true));
+    assert!(!keys.pressed(true), "a held key repeats itself");
+    assert!(!keys.pressed(false));
+    assert!(keys.pressed(true));
 }

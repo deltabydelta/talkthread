@@ -12,7 +12,7 @@ mod talk;
 
 use model::Model;
 use serde::Serialize;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -20,7 +20,7 @@ use std::time::Duration;
 use talk::{Message, Text};
 use talk_core::minutes::{self, Kind, Written};
 use talk_core::settings::{LONGEST, Settings};
-use talk_core::turn::Event;
+use talk_core::turn::{Event, Keys};
 use talk_core::worker::Worker;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, Theme, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
@@ -32,8 +32,8 @@ pub struct App {
     settings: Mutex<Settings>,
     /// The last texts, the newest first. They are never written to the disk.
     last: Mutex<VecDeque<Text>>,
-    /// Why the shortcut does not work, if it does not.
-    trouble: Mutex<Option<String>>,
+    /// Why a shortcut does not work, under the name of its field.
+    trouble: Mutex<BTreeMap<&'static str, String>>,
     pub ears: Worker,
     pub editor: Worker,
     pub model: Model,
@@ -77,7 +77,7 @@ impl App {
 #[derive(Serialize)]
 struct Look {
     settings: Settings,
-    trouble: Option<String>,
+    trouble: BTreeMap<&'static str, String>,
     microphones: Vec<String>,
     microphone: mac::Right,
     insert: bool,
@@ -114,10 +114,13 @@ fn change(app: AppHandle, state: tauri::State<App>, mut settings: Settings) -> R
     if settings.styles.iter().any(|s| long(&s.instruction) || long(&s.name)) || long(&settings.my_words.concat()) {
         return Err(format!("This is too long. {LONGEST} letters are the most."));
     }
-    let new_key = settings.shortcut != state.settings().shortcut;
+    if settings.clash() {
+        return Err("Another action has these keys already.".into());
+    }
+    let new_keys = settings.shortcuts() != state.settings().shortcuts();
     state.alter(|old| *old = settings);
-    if new_key {
-        listen_to_key(&app);
+    if new_keys {
+        listen_to_keys(&app);
     }
     changed(&app);
     Ok(())
@@ -197,12 +200,12 @@ fn show_recordings(app: AppHandle) {
     open_recordings(&app);
 }
 
-/// While the user presses a new shortcut, the old one must not start a dictation.
+/// While the user presses a new shortcut, the old ones must not start anything.
 #[tauri::command]
 fn choosing_key(app: AppHandle, on: bool) {
     let _ = app.global_shortcut().unregister_all();
     if !on {
-        listen_to_key(&app);
+        listen_to_keys(&app);
     }
 }
 
@@ -284,18 +287,33 @@ fn open(app: &AppHandle, name: &'static str, title: &'static str, (width, height
     });
 }
 
-fn listen_to_key(app: &AppHandle) {
-    let state = app.state::<App>();
-    let key = state.settings().shortcut;
-    let _ = app.global_shortcut().unregister_all();
-    let end = app.global_shortcut().on_shortcut(key.as_str(), |app, _, event| {
-        app.state::<App>().hears(match event.state {
-            ShortcutState::Pressed => Event::KeyDown,
-            ShortcutState::Released => Event::KeyUp,
+fn listen_to_keys(app: &AppHandle) {
+    let (state, all) = (app.state::<App>(), app.global_shortcut());
+    let _ = all.unregister_all();
+    let mut trouble = BTreeMap::new();
+    for (name, keys) in state.settings().shortcuts() {
+        if keys.is_empty() {
+            continue;
+        }
+        let kind = match name {
+            "shortcut_talk" => Some(Kind::Talk),
+            "shortcut_meeting" => Some(Kind::Meeting),
+            _ => None,
+        };
+        let held_down = Keys::default();
+        let end = all.on_shortcut(keys, move |app, _, event| {
+            let down = event.state == ShortcutState::Pressed;
+            match kind {
+                None => app.state::<App>().hears(if down { Event::KeyDown } else { Event::KeyUp }),
+                Some(kind) if held_down.pressed(down) => meeting::press(app, kind),
+                Some(_) => {}
+            }
         });
-    });
-    *held(&state.trouble) =
-        end.err().map(|e| format!("This shortcut does not work. Another program may have it. ({e})"));
+        if let Err(problem) = end {
+            trouble.insert(name, format!("This shortcut does not work. Another program may have it. ({problem})"));
+        }
+    }
+    *held(&state.trouble) = trouble;
 }
 
 /// The helpers lie beside the program, and the speech model among its resources. While the app is being developed the
@@ -366,7 +384,7 @@ fn main() {
             app.manage(start(app)?);
             tab::build(app, quiet)?;
             menu::build(app)?;
-            listen_to_key(app);
+            listen_to_keys(app);
             // The very first start of the speech model takes seconds. It happens here and not in the first dictation.
             let app = app.clone();
             std::thread::spawn(move || app.state::<App>().ears.warm());

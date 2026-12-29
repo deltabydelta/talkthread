@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.0 (2026-12-29)
+
+- Record a talk with Control+Shift+R and a meeting with Control+Shift+M. The same keys finish the recording.
+- The keys of the other kind never end a recording. A short message says which one is running.
+- You can change these keys in the settings, or switch them off. Other programs do not get these keys while Talkthread runs.
+
 ## 0.2.0 (2026-12-28)
 
 The first version for everybody.

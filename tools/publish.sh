@@ -57,6 +57,11 @@ sed -e "s/@version@/$version/" -e "s/@sum@/$sum/" -e "s/@who@/$who/g" tools/cask
 git -C "$work/tap" add -A
 git -C "$work/tap" diff --cached --quiet || git -C "$work/tap" commit -qm "$app $version"
 
+# Every commit that goes out carries the address that GitHub gives, never a private one
+for part in code tap; do
+  [ -z "$(git -C "$work/$part" log --all --format='%ae%n%ce' | sort -u | grep -v '@users.noreply.github.com$' || true)" ] || stop "A commit in $part holds a private mail address"
+done
+
 image="the image that is public already"
 [ -n "$out" ] || image="an image of $(du -h "$dmg" | cut -f1 | tr -d ' ')"
 echo "$app $version is ready for $who: $(git -C "$work/code" ls-files | wc -l | tr -d ' ') files, $image"
